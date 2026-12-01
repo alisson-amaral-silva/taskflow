@@ -1,5 +1,6 @@
 import { getTasks, addTask } from "../services/TaskService.js";
 import { createTaskCard, dispatchTaskAction } from "./TaskCard.js";
+import { log } from "../core/EventLoopMonitor.js";
 
 function logEvent(tag, event) {
   console.log(`[${tag}]`, event.type, {
@@ -30,6 +31,8 @@ function handleBoardAction(event) {
 }
 
 async function handleNewTaskClick() {
+  log("macro", 'click em "Nova tarefa" — handler executando');
+
   const title = prompt("Título da tarefa")?.trim();
   if (!title) return;
 
@@ -69,6 +72,7 @@ export async function renderBoard() {
 
   try {
     const tasks = await getTasks();
+    log("micro", `renderBoard() retomado após await — ${tasks.length} tasks`);
     columns.forEach((column) => renderColumn(column, tasks));
   } catch (error) {
     console.error("[Board] renderBoard() failed", error);

@@ -1,3 +1,5 @@
+import { log } from "../core/EventLoopMonitor.js";
+
 const MOCK_TASKS = [
   {
     id: 1,
@@ -56,12 +58,14 @@ export function addTask({ title, meta = "new · Step 2", status = "todo" }) {
 }
 
 export function getTasks() {
+  log("sync", "getTasks() chamada — Promise criada, setTimeout agendado");
   console.log(
     "[TaskService] getTasks() Call — this is sync. run before any .then()",
   );
 
   return new Promise((resolve) => {
     setTimeout(() => {
+      log("macro", `getTasks() setTimeout disparou — resolve(${tasks.length} tasks)`);
       console.log(
         "[TaskService] setTimeout call — solving with Promise",
         tasks.length,
