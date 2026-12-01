@@ -7,12 +7,14 @@ const ACTIONS = {
   delete: { icon: "✕", label: "Excluir tarefa" },
 };
 
+let isBound = false;
+
 function createActionButton(action) {
   const { icon, label } = ACTIONS[action];
 
   const button = document.createElement("button");
   button.type = "button";
-  button.dataset.action = action === "reopen" ? "complete" : action;
+  button.dataset.action = action;
   button.setAttribute("aria-label", label);
   button.textContent = icon;
   return button;
@@ -45,21 +47,45 @@ function createTaskCard(task) {
   return card;
 }
 
+function handleActionClick(event) {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const card = button.closest(".task-card");
+  if (!card) return;
+
+  const { action } = button.dataset;
+  const taskId = Number(card.dataset.taskId);
+
+  console.log(`${action} -> task ${taskId}`);
+}
+
+function bindColumnEvents(columns) {
+  if (isBound) return;
+  columns.forEach((column) =>
+    column.addEventListener("click", handleActionClick),
+  );
+  isBound = true;
+}
+
+function renderColumn(column, tasks) {
+  const columnTasks = tasks.filter(
+    (task) => task.status === column.dataset.status,
+  );
+
+  column
+    .querySelector(".card-list")
+    .replaceChildren(...columnTasks.map(createTaskCard));
+  column.querySelector(".count-badge").textContent = columnTasks.length;
+}
+
 export async function renderBoard() {
   const columns = document.querySelectorAll(".column[data-status]");
+  bindColumnEvents(columns);
 
   try {
     const tasks = await getTasks();
-
-    columns.forEach((column) => {
-      const columnTasks = tasks.filter(
-        (task) => task.status === column.dataset.status,
-      );
-      column
-        .querySelector(".card-list")
-        .replaceChildren(...columnTasks.map(createTaskCard));
-      column.querySelector(".count-badge").textContent = columnTasks.length;
-    });
+    columns.forEach((column) => renderColumn(column, tasks));
   } catch (error) {
     console.error("[Board] renderBoard() failed", error);
   }
