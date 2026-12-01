@@ -1,71 +1,56 @@
-import { getTasks } from "../services/TaskService.js";
+import { getTasks, addTask } from "../services/TaskService.js";
+import { createTaskCard, dispatchTaskAction } from "./TaskCard.js";
 
-const ACTIONS = {
-  complete: { icon: "✓", label: "Completar tarefa" },
-  reopen: { icon: "↺", label: "Reabrir tarefa" },
-  edit: { icon: "✎", label: "Editar tarefa" },
-  delete: { icon: "✕", label: "Excluir tarefa" },
-};
-
-let isBound = false;
-
-function createActionButton(action) {
-  const { icon, label } = ACTIONS[action];
-
-  const button = document.createElement("button");
-  button.type = "button";
-  button.dataset.action = action;
-  button.setAttribute("aria-label", label);
-  button.textContent = icon;
-  return button;
+function logEvent(tag, event) {
+  console.log(`[${tag}]`, event.type, {
+    target: event.target,
+    currentTarget: event.currentTarget,
+  });
 }
 
-function createTaskCard(task) {
-  const isDone = task.status === "done";
-
-  const card = document.createElement("article");
-  card.className = "task-card";
-  card.classList.toggle("is-done", isDone);
-  card.dataset.taskId = task.id;
-
-  const title = document.createElement("p");
-  title.className = "task-title";
-  title.textContent = task.title;
-
-  const meta = document.createElement("p");
-  meta.className = "task-meta";
-  meta.textContent = task.meta;
-
-  const actions = document.createElement("div");
-  actions.className = "task-actions";
-  const actionNames = isDone
-    ? ["reopen", "delete"]
-    : ["complete", "edit", "delete"];
-  actions.append(...actionNames.map(createActionButton));
-
-  card.append(title, meta, actions);
-  return card;
-}
-
-function handleActionClick(event) {
+function handleBoardClick(event) {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
 
   const card = button.closest(".task-card");
   if (!card) return;
 
-  const { action } = button.dataset;
-  const taskId = Number(card.dataset.taskId);
-
-  console.log(`${action} -> task ${taskId}`);
+  dispatchTaskAction(card, button.dataset.action, Number(card.dataset.taskId));
 }
 
-function bindColumnEvents(columns) {
-  if (isBound) return;
-  columns.forEach((column) =>
-    column.addEventListener("click", handleActionClick),
-  );
-  isBound = true;
+function handleCardListAction(event) {
+  logEvent("card-list", event);
+}
+
+function handleBoardAction(event) {
+  logEvent("board", event);
+
+  const { action, taskId } = event.detail;
+  console.log(`[board] ${action} -> task ${taskId}`);
+}
+
+async function handleNewTaskClick() {
+  const title = prompt("Título da tarefa")?.trim();
+  if (!title) return;
+
+  await addTask({ title });
+  await renderBoard();
+}
+
+export function initBoard() {
+  document
+    .querySelectorAll(".card-list")
+    .forEach((list) =>
+      list.addEventListener("task:action", handleCardListAction),
+    );
+
+  const board = document.querySelector(".board");
+  board.addEventListener("click", handleBoardClick);
+  board.addEventListener("task:action", handleBoardAction);
+
+  document
+    .querySelector("[data-role='new-task']")
+    .addEventListener("click", handleNewTaskClick);
 }
 
 function renderColumn(column, tasks) {
@@ -81,7 +66,6 @@ function renderColumn(column, tasks) {
 
 export async function renderBoard() {
   const columns = document.querySelectorAll(".column[data-status]");
-  bindColumnEvents(columns);
 
   try {
     const tasks = await getTasks();

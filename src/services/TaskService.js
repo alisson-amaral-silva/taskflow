@@ -45,6 +45,16 @@ const MOCK_TASKS = [
 
 const FAKE_LATENCY_MS = 800;
 
+let tasks = MOCK_TASKS.map((task) => ({ ...task }));
+let nextId = Math.max(...tasks.map((task) => task.id)) + 1;
+
+export function addTask({ title, meta = "new · Step 2", status = "todo" }) {
+  const task = { id: nextId++, title, status, meta };
+  tasks.push(task);
+  console.log("[TaskService] addTask()", task);
+  return Promise.resolve(task);
+}
+
 export function getTasks() {
   console.log(
     "[TaskService] getTasks() Call — this is sync. run before any .then()",
@@ -54,10 +64,10 @@ export function getTasks() {
     setTimeout(() => {
       console.log(
         "[TaskService] setTimeout call — solving with Promise",
-        MOCK_TASKS.length,
+        tasks.length,
         "tasks",
       );
-      resolve(MOCK_TASKS);
+      resolve([...tasks]);
     }, FAKE_LATENCY_MS);
   });
 }
