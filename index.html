@@ -64,6 +64,46 @@
 
   </main>
 
+  <section class="insights" aria-label="Assinantes do EventBus">
+  
+    <section class="panel" id="activity-log" aria-labelledby="activity-log-title">
+      <header class="panel-header">
+        <h2 id="activity-log-title">Activity Log</h2>
+      </header>
+      <!-- ActivityLog.js: append de <li><span class="activity-time"></span><span class="activity-msg"></span></li> -->
+      <ol class="activity-list"></ol>
+    </section>
+  
+    <section class="panel" id="stats-panel" aria-labelledby="stats-title">
+      <header class="panel-header">
+        <h2 id="stats-title">Stats</h2>
+      </header>
+      <!-- StatsPanel.js: atualiza o textContent de cada [data-stat] -->
+      <dl class="stats-grid">
+        <div class="stat">
+          <dt>Criadas</dt>
+          <dd data-stat="created">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Concluídas</dt>
+          <dd data-stat="completed">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Reabertas</dt>
+          <dd data-stat="reopened">0</dd>
+        </div>
+        <div class="stat">
+          <dt>Excluídas</dt>
+          <dd data-stat="deleted">0</dd>
+        </div>
+      </dl>
+    </section>
+  
+  </section>
+  
+  <!-- NotificationCenter.js: append de <div class="toast" data-type="completed"> (types: created | completed | reopened | deleted) -->
+  <div class="toast-region" aria-live="polite"></div>
+
   <footer class="execution-console" aria-label="Console de execução">
     <div class="console-header">
       <span class="console-dot" aria-hidden="true"></span>

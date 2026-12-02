@@ -1,5 +1,9 @@
 import { initBoard, renderBoard } from "./components/Board.js";
 import { log } from "./core/EventLoopMonitor.js";
+import { EventBus } from "./core/EventBus.js";
+import { TaskManager } from "./core/TaskManager.js";
+import * as taskService from "./services/TaskService.js";
+import { initActivityLog } from "./components/ActivityLog.js";
 
 /*
  *   1. sync   experimento: início
@@ -26,5 +30,10 @@ void Promise.resolve().then(() => {
 
 log("sync", "experimento: fim");
 
-initBoard();
+// composition root: único lugar que conhece todas as peças
+const bus = new EventBus();
+const manager = new TaskManager(bus, taskService);
+
+initActivityLog(bus); // assina antes de qualquer clique possível
+initBoard(manager);
 void renderBoard();

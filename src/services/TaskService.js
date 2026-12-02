@@ -57,6 +57,26 @@ export function addTask({ title, meta = "new · Step 2", status = "todo" }) {
   return Promise.resolve(task);
 }
 
+export function updateTaskStatus(id, status) {
+  const foundTask = tasks.find((task) => task.id == id);
+  if (foundTask) {
+    foundTask.status = status;
+    console.log("[TaskService] updateTaskStatus()", foundTask);
+    return Promise.resolve(foundTask);
+  }
+  return Promise.reject(new Error(`Task ${id} not found`));
+}
+
+export function removeTask(id) {
+  const foundTask = tasks.find((task) => task.id == id);
+  if (foundTask) {
+    tasks = tasks.filter((task) => task.id != id);
+    console.log("[TaskService] removeTask()", foundTask);
+    return Promise.resolve(foundTask);
+  }
+  return Promise.reject(new Error(`Task ${id} not found`));
+}
+
 export function getTasks() {
   log("sync", "getTasks() chamada — Promise criada, setTimeout agendado");
   console.log(

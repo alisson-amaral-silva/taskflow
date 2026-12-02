@@ -1,6 +1,8 @@
-import { getTasks, addTask } from "../services/TaskService.js";
+import { getTasks } from "../services/TaskService.js";
 import { createTaskCard, dispatchTaskAction } from "./TaskCard.js";
 import { log } from "../core/EventLoopMonitor.js";
+
+let manager;
 
 function logEvent(tag, event) {
   console.log(`[${tag}]`, event.type, {
@@ -23,11 +25,33 @@ function handleCardListAction(event) {
   logEvent("card-list", event);
 }
 
-function handleBoardAction(event) {
+// Ponte: evento do DOM (bubbling) -> manager -> evento do bus (Observer)
+async function handleBoardAction(event) {
   logEvent("board", event);
 
   const { action, taskId } = event.detail;
-  console.log(`[board] ${action} -> task ${taskId}`);
+
+  try {
+    switch (action) {
+      case "complete":
+        await manager.complete(taskId);
+        break;
+      case "reopen":
+        await manager.reopen(taskId);
+        break;
+      case "delete":
+        await manager.remove(taskId);
+        break;
+      case "edit":
+        console.log(`[board] edit -> task ${taskId}`);
+        return;
+      default:
+        return;
+    }
+    await renderBoard();
+  } catch (error) {
+    console.error(`[Board] action "${action}" failed`, error);
+  }
 }
 
 async function handleNewTaskClick() {
@@ -36,11 +60,14 @@ async function handleNewTaskClick() {
   const title = prompt("Título da tarefa")?.trim();
   if (!title) return;
 
-  await addTask({ title });
+  await manager.create(title);
+  log("micro", '"Nova tarefa" — adicionada antes de renderizar a mesma');
   await renderBoard();
 }
 
-export function initBoard() {
+export function initBoard(taskManager) {
+  manager = taskManager;
+
   document
     .querySelectorAll(".card-list")
     .forEach((list) =>
