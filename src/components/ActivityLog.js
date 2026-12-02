@@ -1,9 +1,4 @@
-const TOPICS = [
-  "task:created",
-  "task:completed",
-  "task:reopened",
-  "task:deleted",
-];
+import { TOPICS } from "../core/topics.js";
 
 // Assinante: escuta os 4 tópicos do bus e registra no .activity-list.
 export function initActivityLog(bus) {

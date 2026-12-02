@@ -12,6 +12,13 @@ export class TaskManager {
     this.service = service;
   }
 
+  // Carga inicial: avisa os assinantes sobre as tarefas que já existiam.
+  async load() {
+    const tasks = await this.service.getTasks();
+    this.bus.publish("tasks:loaded", tasks);
+    return tasks;
+  }
+
   async create(title) {
     const task = await this.service.addTask({ title });
     this.bus.publish("task:created", task);

@@ -95,11 +95,12 @@ function renderColumn(column, tasks) {
   column.querySelector(".count-badge").textContent = columnTasks.length;
 }
 
-export async function renderBoard() {
+// Recebe as tarefas já carregadas (carga inicial) ou busca no service.
+export async function renderBoard(preloaded) {
   const columns = document.querySelectorAll(".column[data-status]");
 
   try {
-    const tasks = await getTasks();
+    const tasks = preloaded ?? (await getTasks());
     log("micro", `renderBoard() retomado após await — ${tasks.length} tasks`);
     columns.forEach((column) => renderColumn(column, tasks));
   } catch (error) {

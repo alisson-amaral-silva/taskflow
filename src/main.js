@@ -4,18 +4,20 @@ import { EventBus } from "./core/EventBus.js";
 import { TaskManager } from "./core/TaskManager.js";
 import * as taskService from "./services/TaskService.js";
 import { initActivityLog } from "./components/ActivityLog.js";
+import { initStatsPanel } from "./components/StatsPanel.js";
+import { initNotificationCenter } from "./components/NotificationCenter.js";
 
 /*
  *   1. sync   experimento: início
  *   2. sync   experimento: fim
- *   3. sync   getTasks() chamada ← renderBoard() roda síncrono até o primeiro await
+ *   3. sync   getTasks() chamada ← manager.load() roda síncrono até o primeiro await
  *   --- call stack vazia: drena TODA a fila de microtasks ---
  *   4. micro  Promise.resolve().then()
  *   --- só então pega a próxima macrotask ---
  *   5. macro  setTimeout(fn, 0)
  *   --- ~800ms depois ---
  *   6. macro  getTasks() setTimeout disparou
- *   7. micro  renderBoard() retomado após await ← continuação do await é microtask
+ *   7. micro  renderBoard() via .then() ← load() retomado publica "tasks:loaded" e o .then() é microtask
  */
 
 log("sync", "experimento: início");
@@ -34,6 +36,11 @@ log("sync", "experimento: fim");
 const bus = new EventBus();
 const manager = new TaskManager(bus, taskService);
 
-initActivityLog(bus); // assina antes de qualquer clique possível
+// assinantes antes de qualquer clique possível
+initActivityLog(bus);
+initStatsPanel(bus);
+initNotificationCenter(bus);
 initBoard(manager);
-void renderBoard();
+
+// carga inicial: publica "tasks:loaded" e reaproveita as tarefas no board
+void manager.load().then((tasks) => renderBoard(tasks));
