@@ -85,7 +85,10 @@ export function getTasks() {
 
   return new Promise((resolve) => {
     setTimeout(() => {
-      log("macro", `getTasks() setTimeout disparou — resolve(${tasks.length} tasks)`);
+      log(
+        "macro",
+        `getTasks() setTimeout disparou — resolve(${tasks.length} tasks)`,
+      );
       console.log(
         "[TaskService] setTimeout call — solving with Promise",
         tasks.length,

@@ -5,8 +5,8 @@ export class EventBus {
   }
 
   subscribe(eventName, handler) {
-    if (typeof handler !== 'function') {
-      throw new TypeError('O handler deve ser uma função.');
+    if (typeof handler !== "function") {
+      throw new TypeError("O handler deve ser uma função.");
     }
 
     if (!this.listeners.has(eventName)) {
@@ -43,7 +43,10 @@ export class EventBus {
       try {
         handler(payload);
       } catch (error) {
-        console.error(`[EventBus] Erro no handler do evento "${eventName}":`, error);
+        console.error(
+          `[EventBus] Erro no handler do evento "${eventName}":`,
+          error,
+        );
       }
     }
   }

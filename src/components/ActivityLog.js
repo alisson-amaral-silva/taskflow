@@ -1,4 +1,9 @@
-const TOPICS = ["task:created", "task:completed", "task:reopened", "task:deleted"];
+const TOPICS = [
+  "task:created",
+  "task:completed",
+  "task:reopened",
+  "task:deleted",
+];
 
 // Assinante: escuta os 4 tópicos do bus e registra no .activity-list.
 export function initActivityLog(bus) {
