@@ -32,15 +32,16 @@ async function handleBoardAction(event) {
   const { action, taskId } = event.detail;
 
   try {
+    let task;
     switch (action) {
       case "complete":
-        await manager.complete(taskId);
+        task = await manager.complete(taskId);
         break;
       case "reopen":
-        await manager.reopen(taskId);
+        task = await manager.reopen(taskId);
         break;
       case "delete":
-        await manager.remove(taskId);
+        task = await manager.remove(taskId);
         break;
       case "edit":
         console.log(`[board] edit -> task ${taskId}`);
@@ -48,7 +49,7 @@ async function handleBoardAction(event) {
       default:
         return;
     }
-    await renderBoard();
+    if (task) await renderBoard(); // null = ação repetida, nada mudou
   } catch (error) {
     console.error(`[Board] action "${action}" failed`, error);
   }
